@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Golden Pixel World</title>
+
+<style>
+body {
+  margin: 0;
+  background: #100c08;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+
+canvas {
+  width: min(95vw, 900px);
+  image-rendering: pixelated;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="art" width="300" height="200"></canvas>
+
+<script>
+const canvas = document.getElementById("art");
+const ctx = canvas.getContext("2d");
+
+let progress = 0;
+let particles = [];
+
+function random(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function background() {
+  ctx.fillStyle = "#1b1006";
+  ctx.fillRect(0, 0, 300, 200);
+
+  for (let y = 0; y < 155; y += 5) {
+    for (let x = 0; x < 300; x += 5) {
+      const colors = [
+        "#39220b", "#55340e",
+        "#78501a", "#986b25",
+        "#b28a38", "#65400f"
+      ];
+
+      ctx.fillStyle =
+        colors[Math.floor(random(0, colors.length))];
+
+      ctx.fillRect(x, y, 5, 5);
+    }
+  }
+}
+
+function ground() {
+  for (let y = 155; y < 200; y += 5) {
+    for (let x = 0; x < 300; x += 5) {
+      const colors = [
+        "#264c27", "#38713b",
+        "#518b40", "#b08a35",
+        "#315f59", "#d4b44b"
+      ];
+
+      ctx.fillStyle =
+        colors[Math.floor(random(0, colors.length))];
+
+      ctx.fillRect(x, y, 5, 5);
+    }
+  }
+}
+
+function tower() {
+  const height = 100 * progress;
+
+  for (let y = 0; y < height; y += 5) {
+    for (let x = 0; x < 65; x += 5) {
+      const colors = [
+        "#8d5d17", "#c18b2e",
+        "#e8bd55", "#f8dc83",
+        "#a97824"
+      ];
+
+      ctx.fillStyle =
+        colors[Math.floor(random(0, colors.length))];
+
+      ctx.fillRect(117 + x - y * 0.12, 155 - y, 5, 5);
+    }
+  }
+}
+
+function createParticles() {
+  for (let i = 0; i < 35; i++) {
+    particles.push({
+      x: random(0, 300),
+      y: random(0, 200),
+      speed: random(0.2, 0.8),
+      size: random(1, 3)
+    });
+  }
+}
+
+function animateParticles() {
+  particles.forEach(p => {
+    p.y -= p.speed;
+
+    if (p.y < 0) {
+      p.y = 200;
+      p.x = random(0, 300);
+    }
+
+    ctx.fillStyle = "#ffe58a";
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  });
+}
+
+function animate() {
+  background();
+  ground();
+
+  if (progress < 1) {
+    progress += 0.005;
+  }
+
+  tower();
+  animateParticles();
+
+  requestAnimationFrame(animate);
+}
+
+createParticles();
+animate();
+</script>
+
+</body>
+</html>
